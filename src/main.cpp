@@ -1,7 +1,10 @@
-#include "songReader.h"
-#include <iostream>
 
-// g++ main.cpp SongReader.cpp -o program
+#include <iostream>
+#include <vector>
+#include "MusicIndex.h"
+#include "songReader.h"
+
+// g++ main.cpp SongReader.cpp MusicIndex.cpp -o program
 
 int main()
 {
@@ -10,23 +13,28 @@ int main()
     std::vector<Song> songs =
         reader.loadSongs("../data/Music Info.csv");
 
-    std::cout << "Loaded "
+    std::cout << "Songs loaded: "
               << songs.size()
-              << " songs\n";
+              << std::endl;
 
-              //  test case 1
-    Song firstSong = songs[0];
-    std::cout << firstSong.name << '\n';
-    std::cout << firstSong.artist << '\n';
-    std::cout << "year: " << firstSong.year << '\n';
-    std::cout << "duration: " <<firstSong.durationMS << '\n';
+    MusicIndex index;
 
-    std::cout << "Tags:\n";
+    index.buildIndex(songs);
+    
+    auto artistSongs =
+    index.getSongsByArtist("Lorde");
 
-    for (const std::string& tag : firstSong.tags)
-    {
-        std::cout << tag << '\n';
-    }
+auto tagSongs =
+    index.getSongsByTag("electronic");
 
+auto results =
+    index.intersect(artistSongs, tagSongs);
+
+for(int id : results)
+{
+    std::cout
+        << songs[id].name << " - " << songs[id].artist
+        << std::endl;
+}
     return 0;
 }
