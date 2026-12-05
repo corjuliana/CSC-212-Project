@@ -13,6 +13,8 @@ private:
     std::unordered_map<std::string, std::unordered_set<int>> tagIndex; // genres
     std::unordered_map<std::string, std::unordered_set<int>> artistIndex; // artist
 
+    std::string normalize(std::string text); // normalizes text
+
 public:
     void buildIndex(const std::vector<Song>& songs);
 
@@ -24,3 +26,4 @@ public:
     const std::unordered_set<int>& set1,
     const std::unordered_set<int>& set2);
 };
+
