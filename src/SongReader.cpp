@@ -74,10 +74,6 @@ std::vector<Song> SongReader::loadSongs(const std::string& filename)
         // duration (ms)
         std::getline(row, duration, ',');
 
-        if (song.id == 0)
-{
-    
-}
 
         if (!year.empty() && std::isdigit(year[0]))
 {
@@ -97,6 +93,9 @@ std::vector<Song> SongReader::loadSongs(const std::string& filename)
 
         songs.push_back(song);
      }
+
+
+     
 
             
 

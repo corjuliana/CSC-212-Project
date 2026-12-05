@@ -1,14 +1,43 @@
 #include "MusicIndex.h"
+#include <algorithm>
+#include <cctype>
+
+
+// Cleans artist and tag names before indexing or searching.
+std::string MusicIndex::normalize(std::string text)
+{
+    // convert all letters to lowercase
+    for(char& c : text)
+    {
+        c = std::tolower(c);
+    }
+
+    // remove front white space
+    while(!text.empty() && std::isspace(text.front()))
+    {
+        text.erase(text.begin());
+    }
+
+    // remove trailing spaces
+    while(!text.empty() && std::isspace(text.back()))
+    {
+        text.pop_back();
+    }
+
+    return text;
+}
+
+
 
 void MusicIndex::buildIndex(const std::vector<Song>& songs)
 {
     for(const Song& song : songs)
     {
-        artistIndex[song.artist].insert(song.id);
+        artistIndex[normalize(song.artist)].insert(song.id);
 
         for(const std::string& tag :song.tags)
         {
-            tagIndex[tag].insert(song.id);
+            tagIndex[normalize(tag)].insert(song.id);
         }
     }
 }
@@ -16,14 +45,14 @@ void MusicIndex::buildIndex(const std::vector<Song>& songs)
 std::unordered_set<int> MusicIndex::getSongsByTag(
         const std::string& tag)
 {
-    return tagIndex[tag];
+    return tagIndex[normalize(tag)];
 }
 
 
 std::unordered_set<int> MusicIndex::getSongsByArtist(
         const std::string& artist)
 {
-    return artistIndex[artist];
+    return artistIndex[normalize(artist)];
 }
 
 
@@ -44,4 +73,6 @@ std::unordered_set<int> MusicIndex::intersect(
 
     return result;
 }
+
+// exclusion, inclusions
 

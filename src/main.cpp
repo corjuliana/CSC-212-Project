@@ -21,20 +21,11 @@ int main()
 
     index.buildIndex(songs);
     
-    auto artistSongs =
-    index.getSongsByArtist("Lorde");
+   auto songs1 = index.getSongsByArtist("Lorde");
+ auto songs2 = index.getSongsByArtist("lorde");
+ auto songs3 = index.getSongsByArtist(" LORDE ");
 
-auto tagSongs =
-    index.getSongsByTag("electronic");
-
-auto results =
-    index.intersect(artistSongs, tagSongs);
-
-for(int id : results)
-{
-    std::cout
-        << songs[id].name << " - " << songs[id].artist
-        << std::endl;
-}
-    return 0;
+std::cout << songs1.size() << std::endl;
+std::cout << songs2.size() << std::endl;
+std::cout << songs3.size() << std::endl;
 }
