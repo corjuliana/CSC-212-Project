@@ -21,11 +21,40 @@ int main()
 
     index.buildIndex(songs);
     
-   auto songs1 = index.getSongsByArtist("Lorde");
- auto songs2 = index.getSongsByArtist("lorde");
- auto songs3 = index.getSongsByArtist(" LORDE ");
+    auto rockSongs =
+        index.getSongsByTag("rock");
 
-std::cout << songs1.size() << std::endl;
-std::cout << songs2.size() << std::endl;
-std::cout << songs3.size() << std::endl;
+    auto countrySongs =
+        index.getSongsByTag("country");
+
+    std::cout << "Rock songs: "
+              << rockSongs.size()
+              << std::endl;
+
+    std::cout << "Country songs: "
+              << countrySongs.size()
+              << std::endl;
+
+    auto andResults =
+        index.intersect(rockSongs, countrySongs);
+
+    std::cout << "Rock AND Country: "
+              << andResults.size()
+              << std::endl;
+
+    auto orResults =
+        index.unionSets(rockSongs, countrySongs);
+
+    std::cout << "Rock OR Country: "
+              << orResults.size()
+              << std::endl;
+
+    auto notResults =
+        index.difference(rockSongs, countrySongs);
+
+    std::cout << "Rock NOT Country: "
+              << notResults.size()
+              << std::endl;
+
+    return 0;
 }
