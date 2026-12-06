@@ -56,7 +56,7 @@ std::unordered_set<int> MusicIndex::getSongsByArtist(
 }
 
 
-// Intersection, keeps only songs that satisfy all search criteria
+// Intersection: AND, keeps only songs that satisfy all search criteria
 std::unordered_set<int> MusicIndex::intersect(
     const std::unordered_set<int>& set1,
     const std::unordered_set<int>& set2)
@@ -74,5 +74,38 @@ std::unordered_set<int> MusicIndex::intersect(
     return result;
 }
 
-// exclusion, inclusions
+// Union, keeps songs that satisfy either criteria
+std::unordered_set<int> MusicIndex::unionSets(
+    const std::unordered_set<int>& set1,
+    const std::unordered_set<int>& set2)
+{
+    std::unordered_set<int> result = set1;
+
+    for(int id : set2)
+    {
+        result.insert(id);
+    }
+    return result;
+}
+
+
+// Difference, removes excluded songs
+std::unordered_set<int> MusicIndex::difference(
+    const std::unordered_set<int>& set1,
+    const std::unordered_set<int>& set2)
+{
+    std::unordered_set<int> result;
+
+    for(int id : set1)
+    {
+        if(!set2.count(id))
+        {
+            result.insert(id);
+        }
+    }
+
+    return result;
+}
+
+
 

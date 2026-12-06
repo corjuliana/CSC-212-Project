@@ -21,9 +21,21 @@ public:
     std::unordered_set<int> getSongsByTag(const std::string& tag);
     std::unordered_set<int> getSongsByArtist(const std::string& artist);
 
-    // and method
+    // AND method (inclusions)
     std::unordered_set<int> intersect(
     const std::unordered_set<int>& set1,
     const std::unordered_set<int>& set2);
+
+    
+    // OR method (inclusions)
+    std::unordered_set<int> unionSets(
+        const std::unordered_set<int>& set1,
+        const std::unordered_set<int>& set2);
+
+
+    // NOT method (exclusions)
+    std::unordered_set<int> difference(
+        const std::unordered_set<int>& set1,
+        const std::unordered_set<int>& set2);
 };
 
