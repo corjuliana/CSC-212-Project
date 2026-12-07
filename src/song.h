@@ -14,6 +14,9 @@ struct Song
     int year = 0;
     int durationMS = 0;
 
+    // the duration in seconds as an int. ignores the last couple miliseconds and is better for making public eyes easier
+    int durrationS = durationMS / 1000;
+
     // vector will combine both genre & tags of song
     std::vector<std::string> tags;
 };
