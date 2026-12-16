@@ -1,4 +1,5 @@
 
+#include "testPlaylist.h"
 #include <iostream>
 #include <vector>
 #include "MusicIndex.h"
@@ -9,6 +10,7 @@
 
 int main()
 {
+    testFilterMenu();
 
     return 0;
 }
