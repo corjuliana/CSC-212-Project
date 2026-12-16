@@ -2,6 +2,7 @@
 
 #pragma once
 #include "song.h"
+#include "filterMenu.h"
 
 #include <unordered_map>
 #include <unordered_set>
@@ -38,4 +39,6 @@ public:
         const std::unordered_set<int>& set1,
         const std::unordered_set<int>& set2);
 };
+
+//gets song IDs matching the user's selected filters
 
