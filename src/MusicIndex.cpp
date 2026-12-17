@@ -107,5 +107,81 @@ std::unordered_set<int> MusicIndex::difference(
     return result;
 }
 
+//get songs matching user's selected criteria
+std::unordered_set<int> getCandidateSongs(const PlaylistFilters& filters,MusicIndex& index,const std::vector<Song>& All_songs){
+    //stores all eligible song IDs
+    std::unordered_set<int> candidateIds;
+
+    //tracks whether first group processed
+    bool firstGroup = true;
+
+    //go thru each filter group
+    for (const FilterGroup& group : filters.groups){
+    // skips empty groups
+    if (group.filters.empty())
+    {
+        continue;
+    }
+
+    // stores songs matching this group
+    std::unordered_set<int> groupIDs;
+
+    bool firstFilter = true;
+    // go through each filter in the group
+    for (const Filter& filter : group.filters){
+        std::unordered_set<int> matchingIDs;
+
+        // find matching songs based on filter type
+        if (filter.isArtist){
+            matchingIDs = index.getSongsByArtist(filter.name);}
+
+        else{
+         matchingIDs = index.getSongsByTag(filter.name);}
+
+        // first filter starts the group's results
+        if (firstFilter){
+            groupIDs = matchingIDs;
+            firstFilter = false;}
+
+        else{
+        // AND: songs must match all filters in this group
+        groupIDs = index.intersect(groupIDs, matchingIDs);}
+    }
+
+    // OR: combine results from different groups
+    if (firstGroup){
+        candidateIds = groupIDs;
+        firstGroup = false;}
+
+    else{
+        candidateIds = index.unionSets(candidateIds, groupIDs);}
+    }
+
+    // if no inclusion groups selected, start with all songs
+    if (firstGroup){
+    for (const Song& song : All_songs){
+    candidateIds.insert(song.id);}
+    }
+
+    // remove songs matching excluded genres or artists
+    for (const Filter& filter : filters.exclusions){
+        std::unordered_set<int> excludedIDs;
+
+        if (filter.isArtist){
+            excludedIDs = index.getSongsByArtist(filter.name);
+        }
+
+        else{
+            excludedIDs = index.getSongsByTag(filter.name);
+        }
+
+        // NOT: removes excluded songs
+        candidateIds = index.difference(candidateIds, excludedIDs);
+    }
+
+    return candidateIds;
+}
+
+
 
 

@@ -5,12 +5,6 @@
 #include "MusicIndex.h"
 
 #include <vector>
-#include <string>
-#include <unordered_set>
-#include "filterMenu.h"
-
-
-
 
 // displays menu - user interface
 void playlistMenu(const std::vector<Song>& all_Songs, MusicIndex& index);

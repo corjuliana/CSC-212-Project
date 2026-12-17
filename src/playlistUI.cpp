@@ -2,6 +2,9 @@
 #include <iostream>
 #include <iomanip>
 
+#include "filterMenu.h"
+#include "playlist_Generator.h"
+
 
 
 // displays generated playlist
@@ -42,8 +45,9 @@ void displayPlaylist(const std::vector<Song>& playlist){
 
     std::cout << "Total duration: "
               << playlistSeconds / 60 << ":"
-              << std::setw(2) << playlistSeconds % 60
-              << std::setfill(' ') << "\n";
+              << std::setfill('0') << std::setw(2)
+              << (playlistSeconds%60)<<
+              std::setfill(' ')<< "\n";
 
 }
 
@@ -51,6 +55,12 @@ void displayPlaylist(const std::vector<Song>& playlist){
 // playlist MENU
 void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
     int choice = 0;
+
+    //creates the generator object
+    Playlist_Generator generator;
+
+    //stores the generated playlist
+    std::vector<Song> playlist;
 
 
     while(choice!=3){
@@ -72,18 +82,106 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
 
             std::cin.clear();
             std::cin.ignore(1000, '\n');
+            std::cout << "Invalid input. Please enter 1, 2, or 3.\n";
             choice = 0;
+            continue;
         }
 
         switch(choice){
 
-        case 1:
-            std::cout << "Duration selected\n";
-            break;
+        case 1:{
+            int selected_duration=0;
+            //asks user for playlist duration
+            std::cout << "\nHow long would you like your playlist (in minutes)? ";
+            std::cin >> selected_duration;
 
-        case 2:
-            std::cout<< "Song Count selected\n";
-            break;
+            if(std::cin.fail()){
+                if(std::cin.eof()){
+                    return;
+                }
+
+                std::cin.clear();
+                std::cin.ignore(1000,'\n');
+
+                std::cout<< "Invalid duration.\n";
+                break;
+            }
+
+            if(selected_duration<=0||selected_duration>120){
+                std::cout<<"Please enter a duration between 1 and 120 minutes.\n";
+                break;
+            }
+
+            // collect user's preferences
+            PlaylistFilters filters = filterMenu();
+
+            // get matching songs using inverted index
+        std::unordered_set<int> candidateIDs =
+        getCandidateSongs(filters, index, All_songs);
+
+        if (candidateIDs.empty())
+        {
+        std::cout << "No songs matched your preferences.\n";
+        break;
+        }
+
+        // generate playlist
+        playlist = generator.generateByDuration(candidateIDs, All_songs, selected_duration);
+
+        // display generated playlist
+        displayPlaylist(playlist);
+
+        break;}
+
+        
+    // case 2 - Generate by count
+        case 2:{
+
+         int song_Max= 0;
+         //asks user for num of songs
+         std::cout << "\nHow many songs would you like? ";
+         std::cin >> song_Max;
+
+         //check for invalid input
+         if (std::cin.fail()){
+            if (std::cin.eof()){
+            return;
+        }
+
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+
+        std::cout << "Invalid song count.\n";
+        break;}
+
+    if (song_Max <= 0){
+        std::cout << "Song count must be greater than zero.\n";
+        break;}
+
+    // collect user's preferences
+    PlaylistFilters filters = filterMenu();
+
+    // get matching songs using inverted index
+    std::unordered_set<int> candidateIDs =
+        getCandidateSongs(filters, index, All_songs);
+
+    if (candidateIDs.empty()){
+        std::cout << "No songs matched your preferences.\n";
+        break;}
+
+    // generate playlist
+    playlist = generator.generateByCount(candidateIDs, All_songs, song_Max);
+
+    //display generated playlist
+    displayPlaylist(playlist);
+
+    //notify user if requested song count not reached
+    if(playlist.size()<static_cast<size_t>(song_Max)){
+        std::cout<<"\nSorry, only "<< playlist.size()<< " songs matched your preferences.\n";
+    }
+
+    break;
+    }
         
         case 3:
             std::cout<< "Goodbye!\n";
@@ -92,42 +190,10 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
         default:
             std::cout<<"Invalid choice. Please try again.\n";
             break;
-    }
+      } // closes switch
 
-    }
+  } // closes loop
 
-}
+} // closes playlistMenu()
 
-
-// gets a valid menu choice, 0 means back
-static int getMenuChoice(int maxChoice)
-{
-    int choice = -1;
-
-    while (true)
-    {
-        std::cout << "Enter choice (0 to go back): ";
-        std::cin >> choice;
-
-        if (std::cin.eof())
-        {
-            return 0;
-        }
-
-        if (std::cin.fail())
-        {
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-            std::cout << "Invalid input.\n";
-        }
-        else if (choice >= 0 && choice <= maxChoice)
-        {
-            return choice;
-        }
-        else
-        {
-            std::cout << "Invalid choice. Try again.\n";
-        }
-    }
-}
 

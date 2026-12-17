@@ -42,7 +42,7 @@ static bool getFilter(Filter& newFilter)
 
     std::cout << "1. Genre/Tag\n";
     std::cout << "2. Artist\n";
-    std::cout << "Choose filter type: ";
+    std::cout << "Choose what you'd like to add: ";
     std::cin >> type;
 
     // checks for invalid input
@@ -93,15 +93,24 @@ PlaylistFilters filterMenu(){
 
     PlaylistFilters selectedFilters;
     int choice = 0;
+    std::cout <<"\n ====== CUSTOMIZE YOUR PLAYLIST ======\n";
+        // explain how playlist generator works
+        std::cout<<"\nChoose the genres and artists you want in your playlist!\n"<< 
+        "Add as many as you'd like or exclude ones you don't like.\n"<<
+        "Want something more specific?\n"<<
+        "For example, songs that are both Rock and Alternative?\n"<<
+        "You can combine them using the Add requirement option!\n";
+
 
     while(choice!=6){
 
-        std::cout <<"\n ====== PLAYLIST FILTERS ======\n";
-        std::cout<< "1. Create a filter group\n";
-        std::cout<< "2. Add filter to an existing group\n";
-        std::cout<< "3. Add exclusion\n";
-        std::cout<< "4. View selected filters\n";
-        std::cout<< "5. Remove filters\n";
+
+        // options
+        std::cout<< "\n1. Add a genre or artist to my playlist\n";
+        std::cout<< "2. Add another requirement\n";
+        std::cout<< "3. Exclude a genre or artist\n";
+        std::cout<< "4. View preferences\n";
+        std::cout<< "5. Remove a preference\n";
         std::cout<< "6. Done\n";
 
         std::cout<< "Enter your choice: ";
@@ -121,6 +130,10 @@ PlaylistFilters filterMenu(){
         switch(choice){
             case 1:
             {
+                std::cout<<"\n===== NEW MUSIC PREFERENCE ======\n";
+                std::cout<<"\nCreate a new preference for songs you'd like included.\n"<<
+                "\nYou can add more requirements to this preference later.\n";
+
                 FilterGroup newGroup;
                 Filter newFilter;
 
@@ -133,15 +146,19 @@ PlaylistFilters filterMenu(){
                 // saves group
                 selectedFilters.groups.push_back(newGroup);
 
-                std::cout << "Group created!\n";
+                std::cout << "Preference group created!\n";
                 break;  
 
             }
 
             case 2:{
+                std::cout<< "\n====== ADD REQUIREMENT ======\n";
+                std::cout<< "\n Choose which group's preference to update.\n";
+                std::cout<< "\n Any new requirement must ALSO match the existing ones.\n";
+
                 // checks if any groups exist
                 if(selectedFilters.groups.empty()){
-                    std::cout<< "No groups exist. Create a group first. \n";
+                    std::cout<< "No group preferences exist. Create a preference group first. \n";
                     break;
                 }
 
