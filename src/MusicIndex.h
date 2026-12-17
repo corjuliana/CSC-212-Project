@@ -41,4 +41,5 @@ public:
 };
 
 //gets song IDs matching the user's selected filters
+std::unordered_set<int>getCandidateSongs(const PlaylistFilters& filters, MusicIndex& index, const std::vector<Song>& All_songs);
 

@@ -146,14 +146,14 @@ PlaylistFilters filterMenu(){
                 // saves group
                 selectedFilters.groups.push_back(newGroup);
 
-                std::cout << "Group created!\n";
+                std::cout << "Preference group created!\n";
                 break;  
 
             }
 
             case 2:{
                 std::cout<< "\n====== ADD REQUIREMENT ======\n";
-                std::cout<< "\n Choose which preference to update.\n";
+                std::cout<< "\n Choose which group's preference to update.\n";
                 std::cout<< "\n Any new requirement must ALSO match the existing ones.\n";
 
                 // checks if any groups exist
