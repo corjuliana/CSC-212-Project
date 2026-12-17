@@ -1,6 +1,7 @@
 #include "playlistUI.h"
 #include <iostream>
 #include <iomanip>
+#include <unordered_set>
 
 #include "filterMenu.h"
 #include "playlist_Generator.h"
@@ -61,13 +62,24 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
 
     //stores the generated playlist
     std::vector<Song> playlist;
+    bool hasGeneratedPlaylist = false;
 
 
-    while(choice!=3){
+    //playlist removal and autofill
+    std::unordered_set<int> originalCandidates;
+    std::unordered_set<int> removedIDs;
+
+    // Original requested playlist size
+    int originalSongCount = 0;
+    bool generatedByDuration = false;
+
+
+    while(choice!=4){
         std::cout<< "\n====== MUSIC PLAYLIST GENERATOR ======\n";
         std::cout<< "1. Generate playlist by duration"<<std::endl;
         std::cout<< "2. Generate playlist by number of songs"<<std::endl;
-        std::cout<< "3. Exit \n";
+        std::cout<< "3. Manage current playlist\n";
+        std::cout<< "4. Exit \n";
 
         std::cout<<"Enter your choice: ";
         std::cin>>choice;
@@ -82,7 +94,7 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
 
             std::cin.clear();
             std::cin.ignore(1000, '\n');
-            std::cout << "Invalid input. Please enter 1, 2, or 3.\n";
+            std::cout << "Invalid input. Please enter 1, 2, 3, or 4.\n";
             choice = 0;
             continue;
         }
@@ -90,6 +102,17 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
         switch(choice){
 
         case 1:{
+
+            //resets playlist
+            playlist.clear();
+            originalCandidates.clear();
+            removedIDs.clear();
+            originalSongCount = 0;
+            generatedByDuration = false;
+            hasGeneratedPlaylist = false;
+
+
+
             int selected_duration=0;
             //asks user for playlist duration
             std::cout << "\nHow long would you like your playlist (in minutes)? ";
@@ -128,6 +151,19 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
         // generate playlist
         playlist = generator.generateByDuration(candidateIDs, All_songs, selected_duration);
 
+        
+        //checks if playlist generation worked
+         if(playlist.empty()){
+        std::cout<<"Could not generate a playlist within requested duration.\n";
+        break;
+        }
+
+        originalCandidates = candidateIDs;
+        removedIDs.clear();
+        originalSongCount = static_cast<int>(playlist.size());
+        generatedByDuration = true;
+        hasGeneratedPlaylist = true;
+
         // display generated playlist
         displayPlaylist(playlist);
 
@@ -136,6 +172,14 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
         
     // case 2 - Generate by count
         case 2:{
+
+         //resets playlist
+         playlist.clear();
+         originalCandidates.clear();
+         removedIDs.clear();
+         originalSongCount = 0;
+         generatedByDuration = false;
+         hasGeneratedPlaylist = false;
 
          int song_Max= 0;
          //asks user for num of songs
@@ -171,6 +215,14 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
 
     // generate playlist
     playlist = generator.generateByCount(candidateIDs, All_songs, song_Max);
+    
+    //saves og requirements for autofill
+    originalCandidates = candidateIDs;
+    removedIDs.clear();
+    originalSongCount=song_Max;
+    generatedByDuration = false;
+    hasGeneratedPlaylist = true;
+
 
     //display generated playlist
     displayPlaylist(playlist);
@@ -182,10 +234,128 @@ void playlistMenu(const std::vector<Song>& All_songs,MusicIndex& index){
 
     break;
     }
-        
-        case 3:
-            std::cout<< "Goodbye!\n";
+        // displays playlist and allows removing/filling songs
+        case 3:{
+            if(!hasGeneratedPlaylist){
+                std::cout<<"No songs in your current playlist.\n";
+                break;
+            }
+            int manageChoice=0;
+            while(manageChoice!=3){
+                displayPlaylist(playlist);
+
+                std::cout<<"\n====== MANAGE PLAYLIST ======\n";
+                std::cout<<"1. Remove a song\n";
+                std::cout<<"2. Autofill playlist\n";
+                std::cout<<"3. Back to main menu\n";
+                std::cout<< "Enter your choice: ";
+
+                if(!(std::cin>>manageChoice)){
+                    if(std::cin.eof()){
+                        return;
+                    }
+
+                    std::cin.clear();
+                    std::cin.ignore(1000,'\n');
+                    std::cout<<"Invalid input\n";
+                    continue;
+                }
+
+                switch(manageChoice){
+                    case 1: {
+                        int songNumber;
+                        std::cout<< "Enter the number of the song to remove: \n";
+
+                        //error cases
+                        if(!(std::cin >> songNumber)){
+                            if(std::cin.eof()){
+                                return;
+                            }
+
+                            std::cin.clear();
+                            std::cin.ignore(1000, '\n');
+
+                            std::cout<<"Invalid song number.\n";
+                            break;
+                        }
+
+                        if(songNumber<1|| songNumber>static_cast<int>(playlist.size())){
+                            std::cout <<"Song number is out of range.\n";
+                            break;
+                        }
+
+                        int index = songNumber-1;
+
+                        //removes song so autofill doesn't reselect
+                        removedIDs.insert(playlist[index].id);
+
+                        std::cout<<"Removed: "<<playlist[index].name<<" - "<<playlist[index].artist <<"\n";
+
+                        playlist.erase(playlist.begin()+index);
+                        break;
+                    }
+
+                    //not supported with generatebyDuration
+                    case 2:{
+                        if(generatedByDuration){
+                            std::cout<<"Autofill is currently supported for song-count playlists only.\n";
+                            break;
+                        }
+
+                        //songs matching og preference
+                        std::unordered_set<int>refillCandidates = originalCandidates;
+
+                        //exclude songs currently in playlist
+                        for(const Song& song:playlist){
+                            refillCandidates.erase(song.id);
+                        }
+
+                        //exclude previously removed songs
+                        for(int id:removedIDs){
+                            refillCandidates.erase(id);
+                        }
+
+                        int missingSongs =originalSongCount -static_cast<int>(playlist.size());
+
+                        // full capacity
+                        if(missingSongs<=0){
+                            std::cout<<"Playlist already full.\n";
+                            break;
+                        }
+
+                        auto replacements = generator.generateByCount(refillCandidates, All_songs, missingSongs);
+
+                        playlist.insert(playlist.end(),replacements.begin(),replacements.end());
+
+                        std::cout<<"Added  " << replacements.size()<<" new songs. \n";
+
+                        if(replacements.size()<static_cast<size_t>(missingSongs)){
+                            std::cout<<"Not enough eligible songs to completely refill the playlist.\n";
+                        }
+                        break;
+
+                    }
+
+                    case 3:
+                        std::cout<<"Returning to main menu.\n";
+                        break;
+
+                    default:
+                        std::cout<<"Invalid choice. Please select again.\n";
+                        break;
+                        
+                }
+            }
+
+                break;
+
+
+        }
+
+        case 4:
+            std::cout <<"Goodbye!\n";
             break;
+            
 
         default:
             std::cout<<"Invalid choice. Please try again.\n";
